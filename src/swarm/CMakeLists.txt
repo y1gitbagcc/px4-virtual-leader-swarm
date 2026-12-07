@@ -1,0 +1,51 @@
+cmake_minimum_required(VERSION 3.8)
+project(swarm)
+
+if(NOT CMAKE_CXX_STANDARD)
+  set(CMAKE_CXX_STANDARD 17)
+endif()
+if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+  add_compile_options(-Wall -Wextra -Wpedantic)
+endif()
+
+find_package(ament_cmake REQUIRED)
+find_package(rclcpp REQUIRED)
+find_package(swarm_msgs REQUIRED)
+find_package(px4_msgs REQUIRED)
+
+add_library(swarm_core STATIC src/leader.cpp src/fusion.cpp src/follower.cpp src/formation.cpp src/avoidance.cpp src/membership.cpp src/homing.cpp src/failsafe.cpp)
+target_include_directories(swarm_core PUBLIC
+  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>)
+
+foreach(node virtual_leader vl_fusion)
+  add_executable(${node} src/${node}_node.cpp)
+  target_link_libraries(${node} swarm_core)
+  ament_target_dependencies(${node} rclcpp swarm_msgs px4_msgs)
+  install(TARGETS ${node} DESTINATION lib/${PROJECT_NAME})
+endforeach()
+
+add_executable(formation_follower src/formation_follower_node.cpp)
+target_link_libraries(formation_follower swarm_core)
+ament_target_dependencies(formation_follower rclcpp swarm_msgs px4_msgs)
+install(TARGETS formation_follower DESTINATION lib/${PROJECT_NAME})
+
+install(DIRECTORY config launch gui DESTINATION share/${PROJECT_NAME})
+install(PROGRAMS scripts/sim_vl.sh scripts/sitl_swarm.sh scripts/swarm_cmd.sh scripts/swarm_gui.py scripts/sitl_add_drone.sh scripts/scenario.py scripts/teleop_gcs.py scripts/sim_gnss_time.py scripts/gz_camera.sh DESTINATION lib/${PROJECT_NAME})
+
+if(BUILD_TESTING)
+  find_package(ament_cmake_gtest REQUIRED)
+  ament_add_gtest(test_core test/test_core.cpp)
+  target_link_libraries(test_core swarm_core)
+  ament_add_gtest(test_follower test/test_follower.cpp)
+  target_link_libraries(test_follower swarm_core)
+  ament_add_gtest(test_formation test/test_formation.cpp)
+  target_link_libraries(test_formation swarm_core)
+  ament_add_gtest(test_avoidance test/test_avoidance.cpp)
+  target_link_libraries(test_avoidance swarm_core)
+  ament_add_gtest(test_clock test/test_clock.cpp)
+  target_link_libraries(test_clock swarm_core)
+  ament_add_gtest(test_failsafe test/test_failsafe.cpp)
+  target_link_libraries(test_failsafe swarm_core)
+endif()
+
+ament_package()

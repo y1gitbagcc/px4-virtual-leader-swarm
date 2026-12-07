@@ -1,0 +1,21 @@
+# Must be IDENTICAL on all drones (if different their leaders are not fused).
+/**:
+  ros__parameters:
+    origin_lat: 47.397971057728974   # GPS origin of the leader and of the common NED frame (Gazebo default world)
+    origin_lon: 8.546163739800146
+    origin_alt: 488.0
+    takeoff_alt: 20.0
+    cruise_speed: 4.0          # the drone must stay clearly below its top speed
+    accel: 1.0
+    climb_speed: 1.0           # takeoff climb speed
+    climb_accel: 0.3           # takeoff climb acceleration
+    yaw_rate: 0.25             # in the line formation the outermost drone moves at yaw_rate*15 m
+    yaw_accel: 0.4
+    waypoints: [180.0, 0.0, 20.0,   180.0, 180.0, 20.0,   0.0, 180.0, 20.0]   # the lap closes by returning home and repeats FOREVER
+    # Initial formation: "kare" (square), "ok" (arrowhead) or "cizgi" (line) (time: seconds since takeoff).
+    hold_after_takeoff: 15.0
+    # There is NO automatic formation change: after takeoff it stays in "kare"; you choose the rest from the UI.
+    formation_names: ["kare"]
+    formation_times: [24.0]
+    spacing: 10.0
+    transition: 12.0

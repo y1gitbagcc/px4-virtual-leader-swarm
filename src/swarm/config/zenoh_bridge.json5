@@ -1,0 +1,16 @@
+// Only /swarm/ topics leave the drone; PX4 /fmu topics stay on the drone.
+// Domain, addresses: from the command line (-d, -l, -e).
+{
+  plugins: {
+    ros2dds: {
+      allow: {
+        publishers: ["/swarm/.*"],
+        subscribers: ["/swarm/.*"],
+        service_servers: [],
+        service_clients: [],
+        action_servers: [],
+        action_clients: [],
+      },
+    },
+  },
+}

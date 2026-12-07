@@ -44,7 +44,7 @@ drone speeds up smoothly.
 
 ## Slot table (leaderless)
 
-* `formation_offsets` generates slots for `ok`, `cizgi`, `kare` and any N.
+* `formation_offsets` generates slots for `arrow`, `line`, `square` and any N.
 * `hungarian` assigns drones to slots minimising squared distance; `make_table` produces `id → slot`.
 * **No coordinator.** Every flying drone computes the same proposal from the same inputs (membership
   broadcasts, the joiner's frozen offset, the formation register, the current table). Conflicts are

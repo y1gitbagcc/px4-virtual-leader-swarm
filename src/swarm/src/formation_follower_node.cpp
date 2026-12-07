@@ -388,7 +388,7 @@ private:
       return;
     }
     if (c.command == SwarmCommand::SET_FORMATION) {
-      const std::set<std::string> known{"kare", "ok", "cizgi"};
+      const std::set<std::string> known{"square", "arrow", "line"};
       if (!known.count(c.formation)) {
         RCLCPP_WARN(get_logger(), "bilinmeyen formasyon: %s", c.formation.c_str());
         return;

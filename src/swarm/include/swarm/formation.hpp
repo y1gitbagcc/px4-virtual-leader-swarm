@@ -9,7 +9,7 @@
 
 namespace swarm {
 
-// "ok" (arrowhead), "cizgi" (line abreast), "kare" (grid). Centroid at the leader.
+// "arrow" (arrowhead), "line" (line abreast), "square" (grid). Centroid at the leader.
 std::vector<Vec3> formation_offsets(const std::string & name, size_t count, double spacing);
 
 // result[i] = column assigned to row i; total cost is minimal. cost must be square.

@@ -23,7 +23,7 @@ inline MissionConfig load_mission(rclcpp::Node & node) {
   c.yaw_accel = node.declare_parameter<double>("yaw_accel", c.yaw_accel);
   c.hold_after_takeoff = node.declare_parameter<double>("hold_after_takeoff", c.hold_after_takeoff);
   c.formation_names =
-    node.declare_parameter<std::vector<std::string>>("formation_names", std::vector<std::string>{"kare"});
+    node.declare_parameter<std::vector<std::string>>("formation_names", std::vector<std::string>{"square"});
   c.formation_times =
     node.declare_parameter<std::vector<double>>("formation_times", std::vector<double>{0.0});
   c.spacing = node.declare_parameter<double>("spacing", c.spacing);

@@ -2,7 +2,7 @@ uint8 JOIN=1
 uint8 LEAVE=2
 uint8 GOTO=3            # SOLO drone only: go to target
 
-uint8 SET_FORMATION=4   # drone_id=0: whole swarm. formation: "kare" (square) | "ok" (arrowhead) | "cizgi" (line)
+uint8 SET_FORMATION=4   # drone_id=0: whole swarm. formation: "square" | "arrow" (arrowhead) | "line"
 uint8 AUTO_FORMATION=5  # drone_id=0: hand the formation back to the mission.yaml programme
 
 uint8 RETURN_HOME=6      # drone_id=0: end the mission, every drone returns to its own takeoff point and lands

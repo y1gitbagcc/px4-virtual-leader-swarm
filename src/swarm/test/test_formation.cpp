@@ -16,7 +16,7 @@ double distance(const Vec3 & a, const Vec3 & b) {
 }  // namespace
 
 TEST(Formation, SlotsAreSeparatedAndCentered) {
-  for (const auto * name : {"ok", "cizgi", "kare"}) {
+  for (const auto * name : {"arrow", "line", "square"}) {
     for (size_t n = 1; n <= 8; ++n) {
       const auto slots = formation_offsets(name, n, 10.0);
       double north = 0.0, east = 0.0;
@@ -61,7 +61,7 @@ TEST(Membership, TransitionsKeepSeparation) {
     trackers.at(id).reset(p);
   }
   double minimum = 1e9, t = 0.0;
-  for (const auto * name : {"kare", "ok", "cizgi", "kare"}) {
+  for (const auto * name : {"square", "arrow", "line", "square"}) {
     const auto table = make_table(1, 1, t, name, from, 10.0);
     for (const auto & [id, goal] : table.goals) {trackers.at(id).move_to(goal, t);}
     for (const double end = t + 14.0; t < end; t += 0.05) {
@@ -86,12 +86,12 @@ TEST(Membership, SilentDroneKeepsSlotButSoloIsRemoved) {
 TEST(Membership, TableOrderIsTotalAndAgnosticToArrivalOrder) {
   // Different proposals at the same version: EVERYONE must pick the same winner in whatever order they arrive
   std::map<uint8_t, Vec3> from{{1, {0, -4, 0}}, {2, {0, 4, 0}}};
-  const auto base = make_table(1, 1, 24.0, "kare", from, 10.0);
+  const auto base = make_table(1, 1, 24.0, "square", from, 10.0);
   std::vector<Table> proposals;
-  proposals.push_back(make_table(2, 1, 50.0, "ok", from, 10.0));
-  proposals.push_back(make_table(2, 2, 50.5, "ok", from, 10.0));       // same content, later time
-  proposals.push_back(make_table(2, 3, 50.0, "cizgi", from, 10.0));    // different content
-  proposals.push_back(make_table(2, 4, 50.0, "ok", {{1, {0, -4, 0}}, {2, {0, 4, 0}}, {3, {0, 9, 0}}}, 10.0));
+  proposals.push_back(make_table(2, 1, 50.0, "arrow", from, 10.0));
+  proposals.push_back(make_table(2, 2, 50.5, "arrow", from, 10.0));       // same content, later time
+  proposals.push_back(make_table(2, 3, 50.0, "line", from, 10.0));    // different content
+  proposals.push_back(make_table(2, 4, 50.0, "arrow", {{1, {0, -4, 0}}, {2, {0, 4, 0}}, {3, {0, 9, 0}}}, 10.0));
   std::vector<size_t> order(proposals.size());
   std::iota(order.begin(), order.end(), 0);
   uint32_t winner_hash = 0;
@@ -110,12 +110,12 @@ TEST(Membership, TableOrderIsTotalAndAgnosticToArrivalOrder) {
 
 TEST(Membership, ProposalIsIdenticalOnEveryReplica) {
   std::map<uint8_t, Vec3> from{{1, {0, -12, 0}}, {2, {0, -4, 0}}, {3, {0, 4, 0}}, {4, {0, 12, 0}}};
-  const Table current = make_table(1, 1, 24.0, "kare", from, 10.0);
+  const Table current = make_table(1, 1, 24.0, "square", from, 10.0);
   ProposalInput in;
   in.current = &current;
   in.joining = {5};
   in.join_offsets = {{5, {-30.0, 14.5, 0.0}}};
-  in.formation = "kare";
+  in.formation = "square";
   in.now = 60.0;
   std::optional<Table> reference;
   for (uint8_t replica = 1; replica <= 6; ++replica) {   // every drone computes with the same input
@@ -133,10 +133,10 @@ TEST(Membership, ProposalIsIdenticalOnEveryReplica) {
 
 TEST(Membership, ProposalWaitsForRunningTransitionAndNeedsAChange) {
   std::map<uint8_t, Vec3> from{{1, {0, -4, 0}}, {2, {0, 4, 0}}};
-  const Table current = make_table(3, 1, 100.0, "ok", from, 10.0);
+  const Table current = make_table(3, 1, 100.0, "arrow", from, 10.0);
   ProposalInput in;
   in.current = &current;
-  in.formation = "ok";
+  in.formation = "arrow";
   in.joining = {7};
   in.now = 105.0;                                    // transition (100..112) in progress
   EXPECT_FALSE(propose(in).has_value());
@@ -144,16 +144,16 @@ TEST(Membership, ProposalWaitsForRunningTransitionAndNeedsAChange) {
   EXPECT_TRUE(propose(in).has_value());
   in.joining = {};
   EXPECT_FALSE(propose(in).has_value());             // no change
-  in.formation = "cizgi";
+  in.formation = "line";
   EXPECT_TRUE(propose(in).has_value());
 }
 
 TEST(Membership, ProposalDropsSoloAndKeepsSilentDrones) {
   std::map<uint8_t, Vec3> from{{1, {0, -4, 0}}, {2, {0, 4, 0}}, {3, {0, 12, 0}}};
-  const Table current = make_table(1, 1, 24.0, "kare", from, 10.0);
+  const Table current = make_table(1, 1, 24.0, "square", from, 10.0);
   ProposalInput in;
   in.current = &current;
-  in.formation = "kare";
+  in.formation = "square";
   in.now = 60.0;
   in.solo = {2};                                      // 3 silent: its slot is kept
   const auto p = propose(in);

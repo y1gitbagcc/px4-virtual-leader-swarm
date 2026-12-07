@@ -12,10 +12,10 @@
     yaw_rate: 0.25             # in the line formation the outermost drone moves at yaw_rate*15 m
     yaw_accel: 0.4
     waypoints: [180.0, 0.0, 20.0,   180.0, 180.0, 20.0,   0.0, 180.0, 20.0]   # the lap closes by returning home and repeats FOREVER
-    # Initial formation: "kare" (square), "ok" (arrowhead) or "cizgi" (line) (time: seconds since takeoff).
+    # Initial formation: "square", "arrow" (arrowhead) or "line" (time: seconds since takeoff).
     hold_after_takeoff: 15.0
-    # There is NO automatic formation change: after takeoff it stays in "kare"; you choose the rest from the UI.
-    formation_names: ["kare"]
+    # There is NO automatic formation change: after takeoff it stays in "square"; you choose the rest from the UI.
+    formation_names: ["square"]
     formation_times: [24.0]
     spacing: 10.0
     transition: 12.0

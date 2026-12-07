@@ -39,7 +39,7 @@ Followers command PX4 with **velocity + acceleration + yaw only** (position setp
 | Virtual leader | Takeoff, hold, endless waypoint loop, yaw/velocity/acceleration profiles; same code in every drone |
 | VL fusion | Separate process; median outlier gate, weighted mean, circular yaw mean; swarm-flagged VLs preferred |
 | Slot assignment | Hungarian algorithm over squared distances, **leaderless** (every drone proposes the same table from the same inputs; a total order resolves conflicts); quintic smooth transitions |
-| Formations | arrowhead (`ok`), line (`cizgi`), square (`kare`); switched live (last-writer-wins register gossiped by all drones) |
+| Formations | `arrow` (arrowhead), `line`, `square`; switched live (last-writer-wins register gossiped by all drones) |
 | Membership | Drones may leave, fly solo and rejoin at any time; new drones can be added while flying; no fixed swarm size |
 | Following | Slot = leader pose + R(yaw)·offset; soft dead-band (1 m / 0.5 m) so the controller does not chatter; far-from-slot drones speed up |
 | Avoidance | Min. separation 4 m: altitude split → horizontal push → 3-D closing-speed limit (cooperative, uses shared positions) |
@@ -102,7 +102,7 @@ Commands from a terminal (the GUI does the same):
 ros2 run swarm swarm_cmd.sh 3 leave                 # drone 3 leaves the swarm
 ros2 run swarm swarm_cmd.sh 3 join                  # ...and rejoins
 ros2 run swarm swarm_cmd.sh 3 goto 100 50 25        # solo: north 100 m, east 50 m, 25 m altitude
-ros2 run swarm swarm_cmd.sh 0 formation ok          # kare | ok | cizgi
+ros2 run swarm swarm_cmd.sh 0 formation arrow       # square | arrow | line
 ros2 run swarm swarm_cmd.sh 0 rth                   # end mission: all drones land at their own takeoff point
 ```
 
@@ -151,7 +151,7 @@ This is an engineering prototype that combines known building blocks; it does no
 * Mission is a fixed waypoint loop from `config/mission.yaml`; no in-flight mission upload or payload interface.
 * Failsafe rewards and transition probabilities are hand-chosen, not tuned.
 * Tested with up to 6 drones.
-* Code comments, docs and the web UI are English; runtime log messages and flight-state names are Turkish (the scenario scripts parse some log lines). Formation names on the command line are `kare` (square), `ok` (arrowhead) and `cizgi` (line).
+* Code comments, docs and the web UI are English; runtime log messages and flight-state names are Turkish (the scenario scripts parse some log lines).
 
 ## Repository layout
 

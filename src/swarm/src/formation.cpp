@@ -9,15 +9,15 @@ namespace swarm {
 
 std::vector<Vec3> formation_offsets(const std::string & name, size_t count, double spacing) {
   std::vector<Vec3> out(count, Vec3{});
-  if (name == "cizgi") {
+  if (name == "line") {
     for (size_t i = 0; i < count; ++i) {out[i][1] = static_cast<double>(i) * spacing;}
-  } else if (name == "ok") {
+  } else if (name == "arrow") {
     const double leg = spacing * std::sqrt(0.5);
     for (size_t i = 1; i < count; ++i) {
       const double k = static_cast<double>((i + 1) / 2);
       out[i] = {-k * leg, (i % 2 ? -k : k) * leg, 0.0};
     }
-  } else if (name == "kare") {
+  } else if (name == "square") {
     const auto columns = static_cast<size_t>(std::ceil(std::sqrt(static_cast<double>(count))));
     for (size_t i = 0; i < count; ++i) {
       out[i] = {-static_cast<double>(i / columns) * spacing,

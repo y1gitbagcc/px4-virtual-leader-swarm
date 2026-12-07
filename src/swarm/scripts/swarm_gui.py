@@ -23,7 +23,7 @@ from rclpy.node import Node
 from rclpy.qos import QoSProfile, ReliabilityPolicy
 from swarm_msgs.msg import DroneState, SlotTable, SwarmCommand, VlState
 
-FORMATIONS = ('kare', 'ok', 'cizgi')
+FORMATIONS = ('square', 'arrow', 'line')
 MEMBERSHIP = ('TEKIL', 'KATILIYOR', 'UYE', 'AYRILIYOR')
 MIN_ALTITUDE = 8.0
 

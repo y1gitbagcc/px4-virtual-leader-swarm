@@ -244,14 +244,14 @@ def follower_crash():
     if pid:
         os.kill(pid, signal.SIGKILL)
     watch(10, 'crash')
-    post({'type': 'formation', 'formation': 'ok'})
-    watch(30, 'ok')
-    post({'type': 'formation', 'formation': 'cizgi'})   # concurrent events
+    post({'type': 'formation', 'formation': 'arrow'})
+    watch(30, 'arrow')
+    post({'type': 'formation', 'formation': 'line'})   # concurrent events
     post({'type': 'leave', 'drone': 3})
     watch(40, 'concurrent')
     post({'type': 'join', 'drone': 3})
     watch(90, 'rejoin')
-    post({'type': 'formation', 'formation': 'kare'})
+    post({'type': 'formation', 'formation': 'square'})
     watch(30, 'square')
 
 
@@ -432,7 +432,7 @@ def partition():
     begin(f'split {{1,2}}|{{3,4}} for {ARGS.cut:.0f} s')
     set_link(split([1, 2], [3, 4]))
     watch(10, 'split')
-    post({'type': 'formation', 'formation': 'ok'})
+    post({'type': 'formation', 'formation': 'arrow'})
     watch(max(ARGS.cut - 10, 1), 'split')
     end()
     begin('healed')
@@ -445,7 +445,7 @@ def partition_31():
     begin(f'split {{1,2,3}}|{{4}} for {ARGS.cut:.0f} s')
     set_link(split([1, 2, 3], [4]))
     watch(10, 'split')
-    post({'type': 'formation', 'formation': 'ok'})
+    post({'type': 'formation', 'formation': 'arrow'})
     watch(max(ARGS.cut - 10, 1), 'split')
     end()
     begin('healed')

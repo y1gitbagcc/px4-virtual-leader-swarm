@@ -85,9 +85,9 @@
       <h2>Formation</h2>
       <div id="lock">Mission ended: drones are returning to their takeoff points, commands are disabled.</div>
       <div class="row" id="forms">
-        <button data-f="kare">Square</button>
-        <button data-f="ok">Arrowhead</button>
-        <button data-f="cizgi">Line</button>
+        <button data-f="square">Square</button>
+        <button data-f="arrow">Arrowhead</button>
+        <button data-f="line">Line</button>
       </div>
     </section>
     <section>
@@ -110,7 +110,7 @@
 <script>
 'use strict';
 const COLORS = ['#4aa3ff', '#ff8a4a', '#43c07a', '#d36bff', '#ffd04a', '#4af0e0', '#ff5a8a', '#a0e04a'];
-const FORMS = { kare: 'Square', ok: 'Arrowhead', cizgi: 'Line' };   // keys are the protocol names
+const FORMS = { square: 'Square', arrow: 'Arrowhead', line: 'Line' };   // keys are the protocol names
 const MEMBERS = { UYE: 'MEMBER', KATILIYOR: 'JOINING', AYRILIYOR: 'LEAVING', TEKIL: 'SOLO' };
 const $ = (id) => document.getElementById(id);
 let S = null, selected = null, picking = false, lastMsg = 0;

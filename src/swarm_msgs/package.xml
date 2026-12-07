@@ -3,7 +3,7 @@
   <name>swarm_msgs</name>
   <version>0.1.0</version>
   <description>Message definitions for the distributed virtual-leader swarm</description>
-  <maintainer email="77019052+y1gitbagcc@users.noreply.github.com">yigitbagcc</maintainer>
+  <maintainer email="hy.bagci@gmail.com">Hüseyin Yiğit Bağcı</maintainer>
   <license>Apache-2.0</license>
   <buildtool_depend>ament_cmake</buildtool_depend>
   <buildtool_depend>rosidl_default_generators</buildtool_depend>

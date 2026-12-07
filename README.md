@@ -166,6 +166,10 @@ Dockerfile        build recipe, docker-entrypoint.sh
 install_deps.sh   one-command dependency setup + build (dependency steps verified in the Docker build)
 ```
 
+## Author
+
+**Hüseyin Yiğit Bağcı** · [hy.bagci@gmail.com](mailto:hy.bagci@gmail.com) · [LinkedIn](https://www.linkedin.com/in/h%C3%BCseyin-yi%C4%9Fit-ba%C4%9Fc%C4%B1-687180221)
+
 ## License
 
 Apache-2.0, see [LICENSE](LICENSE).

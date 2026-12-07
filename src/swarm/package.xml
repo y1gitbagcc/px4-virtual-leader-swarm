@@ -4,7 +4,7 @@
   <name>swarm</name>
   <version>0.1.0</version>
   <description>Distributed virtual-leader UAV swarm (PX4 + ROS 2): per-drone virtual leader, leaderless slot assignment, collision avoidance, failsafe MDP</description>
-  <maintainer email="77019052+y1gitbagcc@users.noreply.github.com">yigitbagcc</maintainer>
+  <maintainer email="hy.bagci@gmail.com">Hüseyin Yiğit Bağcı</maintainer>
   <license>Apache-2.0</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>

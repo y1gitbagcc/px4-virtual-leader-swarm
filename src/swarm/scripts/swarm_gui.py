@@ -17,8 +17,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit
 
 import rclpy
-from ament_index_python.packages import get_package_share_directory
-from ament_index_python.packages import get_package_prefix
+from ament_index_python.packages import get_package_prefix, get_package_share_directory
 from rclpy.node import Node
 from rclpy.qos import QoSProfile, ReliabilityPolicy
 from swarm_msgs.msg import DroneState, SlotTable, SwarmCommand, VlState
@@ -172,7 +171,6 @@ def pick_free_id(used):
     return n
 
 
-
 def add_drone(node):
     """Add a drone to the simulation (only with --sim-run-dir); the server picks the id."""
     if not ARGS.sim_run_dir:
@@ -210,11 +208,8 @@ def make_handler(node, page, port):
         def log_message(self, *args):
             pass
 
-        def trusted(self):
-            host = self.headers.get('Host', '')
-            if not ARGS.allow_any_host and host not in allowed_hosts:
-                return False   # DNS rebinding
-            return True
+        def trusted(self):   # the Host check blocks DNS rebinding
+            return ARGS.allow_any_host or self.headers.get('Host', '') in allowed_hosts
 
         def reply(self, code, body, content_type='application/json'):
             data = body if isinstance(body, bytes) else body.encode()

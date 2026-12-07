@@ -314,7 +314,7 @@ function draw() {
   }
   // formation outline (hull of the slots)
   if (slotPts.length > 1) {
-    const hull = convexHull(slotPts.map((p) => [p[0], p[1], p[2]]));
+    const hull = convexHull(slotPts);
     for (let i = 0; i < hull.length; i++) line(B, hull[i], hull[(i + 1) % hull.length], '#8aa0c466', 1.2, [6, 4]);
   }
   // virtual leader

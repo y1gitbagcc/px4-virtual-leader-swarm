@@ -179,8 +179,8 @@ class TeleopGcs(Node):
                           0.05, self.max_yaw_rate)
         target_yr = clamp(w * self.max_yaw_rate, -yaw_limit, yaw_limit)
         turbo = 0.0
-        if self.joy is not None and self.axis_turbo < len(self.joy.axes):
-            turbo = clamp((self.joy.axes[self.axis_turbo] + 1.0) / 2.0, 0.0, 1.0) if live else 0.0
+        if live and self.axis_turbo < len(self.joy.axes):
+            turbo = clamp((self.joy.axes[self.axis_turbo] + 1.0) / 2.0, 0.0, 1.0)
         accel = self.accel + (self.accel_turbo - self.accel) * turbo
 
         # acceleration limits (horizontal as a vector)

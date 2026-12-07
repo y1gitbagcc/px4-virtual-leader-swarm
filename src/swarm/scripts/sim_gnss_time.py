@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""YALNIZCA SIMULASYON: Gazebo SITL'in GNSS'i time_utc_usec=0 verir. Bu betik ayni /fmu/out/vehicle_gnss
-topic'ine gercek UTC (bu bilgisayarin saati = "gercek zaman") basar; boylece swarm::SwarmClock sinanabilir.
-Gercek donanimda PX4 bu alani kendi doldurur, bu betik KULLANILMAZ.
+"""SIMULATION ONLY: the GNSS in Gazebo SITL reports time_utc_usec=0. This script publishes the real UTC (this
+computer's clock = "true time") on the same /fmu/out/vehicle_gnss topic, so that swarm::SwarmClock can be tested.
+On real hardware PX4 fills this field itself and this script is NOT used.
 
   ROS_DOMAIN_ID=11 ros2 run swarm sim_gnss_time.py --delay 0.02
 """
@@ -16,7 +16,7 @@ from px4_msgs.msg import VehicleGnss
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--delay', type=float, default=0.02, help='alici gecikmesi (s): UTC bu kadar eski gelir')
+    ap.add_argument('--delay', type=float, default=0.02, help='receiver delay (s): the UTC arrives this much old')
     ap.add_argument('--rate', type=float, default=10.0)
     args, _ = ap.parse_known_args()
     rclpy.init()

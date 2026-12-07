@@ -30,7 +30,7 @@ ament_target_dependencies(formation_follower rclcpp swarm_msgs px4_msgs)
 install(TARGETS formation_follower DESTINATION lib/${PROJECT_NAME})
 
 install(DIRECTORY config launch gui DESTINATION share/${PROJECT_NAME})
-install(PROGRAMS scripts/sim_vl.sh scripts/sitl_swarm.sh scripts/swarm_cmd.sh scripts/swarm_gui.py scripts/sitl_add_drone.sh scripts/scenario.py scripts/teleop_gcs.py scripts/sim_gnss_time.py scripts/gz_camera.sh DESTINATION lib/${PROJECT_NAME})
+install(PROGRAMS scripts/sitl_swarm.sh scripts/swarm_cmd.sh scripts/swarm_gui.py scripts/sitl_add_drone.sh scripts/scenario.py scripts/teleop_gcs.py scripts/sim_gnss_time.py scripts/gz_camera.sh DESTINATION lib/${PROJECT_NAME})
 
 if(BUILD_TESTING)
   find_package(ament_cmake_gtest REQUIRED)

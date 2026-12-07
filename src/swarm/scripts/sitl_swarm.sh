@@ -92,7 +92,6 @@ for id in $(seq 1 "$N"); do
   pids+=($!)
 done
 # The mission does not depend on time: it runs until Ctrl+C. SIM_SECONDS=<s> is for tests only and stops after that time.
-# (The old "DURATION" variable is DELIBERATELY ignored: old shell definitions set it to 420.)
 if [ -n "${SIM_SECONDS:-}" ]; then
   sleep "$SIM_SECONDS"
 else

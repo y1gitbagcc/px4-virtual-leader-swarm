@@ -51,7 +51,6 @@ def start_sim():
     env = dict(os.environ, HEADLESS='1', EXTRA='0', GUI_OPEN='0', GUI_PORT=str(ARGS.port))
     if ARGS.gps_time:
         env['GPS_TIME'] = '1'
-    env.pop('DURATION', None)
     env.pop('SIM_SECONDS', None)
     run = os.path.join(ARGS.out, 'run')
     cmd = f'exec ros2 run swarm sitl_swarm.sh {run}'
@@ -125,7 +124,7 @@ def watch(seconds, tag):
                     PHASE['slot'] = max(PHASE['slot'], d['slot_error'])
             ag = s['table_agree']
             if ag['total']:
-                PHASE['disagree'] = max(PHASE['disagree'], ag['total'] - ag['agree'])   # kac dron cogunluktan farkli tablo biliyor
+                PHASE['disagree'] = max(PHASE['disagree'], ag['total'] - ag['agree'])   # drones whose table differs from the majority
             PHASE['versions'].update(ag['versions'])
         if time.time() - last > 5:
             log(tag, summary(s))
@@ -318,6 +317,7 @@ def clock():
     shift(3, 0.0)
     watch(30, 'clock 0')
     end()
+    clock_lines = []
     for line in open(os.path.join(ARGS.out, 'run', 'drone_3.log'), errors='replace'):
         if 'saat:' in line and 'formation_follower' in line:
             clock_lines.append(line.strip()[-90:])
@@ -326,7 +326,6 @@ def clock():
         log('  ', line)
 
 
-clock_lines = []
 CHILDREN = []
 GCS_ENV = dict(os.environ, ROS_DOMAIN_ID='10', ROS_AUTOMATIC_DISCOVERY_RANGE='SUBNET')
 
@@ -491,7 +490,7 @@ def report():
         path = os.path.join(run, f'drone_{i}.log')
         if not os.path.exists(path):
             continue
-        keys = ('FAILSAFE', 'ARIZA', 'Uyelik', 'Durum', 'inis noktasi', 'tablo v')
+        keys = ('ARIZA', 'Uyelik', 'Durum', 'inis noktasi', 'tablo v')
         lines = [re.sub(r'^.*?\[formation_follower\]: ', '', l.strip()) for l in open(path, errors='replace')
                  if 'formation_follower' in l and any(k in l for k in keys)]
         log(f'--- drone {i} events (last 12)')

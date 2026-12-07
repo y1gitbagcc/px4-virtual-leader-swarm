@@ -57,7 +57,6 @@ public:
   void reset(const Vec3 & slot);                       // in this slot immediately
   void move_to(const Vec3 & goal, double start_time);  // transition starting at start_time
   Slot sample(double t) const;
-  const Vec3 & goal() const {return to_;}
 
 private:
   double transition_;

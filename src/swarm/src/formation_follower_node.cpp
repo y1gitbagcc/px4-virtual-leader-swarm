@@ -806,9 +806,7 @@ private:
     if (!returning_) {
       returning_ = true;
       return_started_ = steady();
-      homing_ = std::make_unique<swarm::HomeReturn>(
-        position, home_,
-        -(mission_.takeoff_alt + join_height_ + return_layer_ * (id_ - 1)));
+      homing_ = std::make_unique<swarm::HomeReturn>(position, home_, layer_down());
       want_join_ = false;
       membership_ = DroneState::SOLO;
       RCLCPP_INFO(get_logger(), "Eve donus basladi t=%.1f", t);

@@ -94,7 +94,6 @@ Policy::Policy(const FailsafeConfig & cfg) {
     }
   }
 
-  for (auto & row : value_) {row.fill(0.0);}
   constexpr double kSwitchCost = 0.5;
   for (int iter = 0; iter < 3000; ++iter) {
     double change = 0.0;

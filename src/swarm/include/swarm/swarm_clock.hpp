@@ -22,15 +22,11 @@ public:
     if (enabled_) {
       sub_ = node.create_subscription<px4_msgs::msg::VehicleGnss>(
         topic, rclcpp::SensorDataQoS(), [this](const px4_msgs::msg::VehicleGnss & m) {on_gnss(m);});
-      poll_ = node.create_wall_timer(std::chrono::milliseconds(200), [this]() {
-          test_offset_ = node_.get_parameter("test_clock_offset").as_double();
-          log();
-        });
-    } else {
-      poll_ = node.create_wall_timer(std::chrono::milliseconds(200), [this]() {
-          test_offset_ = node_.get_parameter("test_clock_offset").as_double();
-        });
     }
+    poll_ = node.create_wall_timer(std::chrono::milliseconds(200), [this]() {
+        test_offset_ = node_.get_parameter("test_clock_offset").as_double();
+        if (enabled_) {log();}
+      });
   }
 
   // Local clock (system clock + test shift)

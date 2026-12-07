@@ -3,10 +3,12 @@
 The operator drives the swarm's **virtual leader**; every drone keeps following its slot, so the formation moves
 and turns as one body (stick yaw rotates the whole formation around the leader).
 
-```
-gamepad ─► joy_node ─► teleop_gcs.py ──/swarm/teleop_ref──► zenoh ──► every drone's virtual_leader ─► fusion ─► followers
-                       (integrates the reference,                       (follows the reference, brakes to a stop
-                        limits, geofence)                                if it stops arriving)
+```mermaid
+flowchart LR
+  G["gamepad"] --> J["joy_node"]
+  J --> T["teleop_gcs.py<br/>integrates the reference,<br/>limits, geofence"]
+  T -->|"/swarm/teleop_ref (Zenoh)"| V["every drone's virtual_leader<br/>follows the reference, brakes<br/>to a stop if it stops arriving"]
+  V --> F["fusion, followers"]
 ```
 
 ## Run

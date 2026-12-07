@@ -51,18 +51,22 @@ Followers command PX4 with **velocity + acceleration + yaw only** (position setp
 
 ## Architecture
 
-```
-  one set of processes per drone (own ROS_DOMAIN_ID = 10 + id)          other drones
- ┌───────────────────────────────────────────────────────────────┐   ┌──────────────┐
- │ virtual_leader ──/swarm/vl_state──┐                             │   │              │
- │                                    ├─► zenoh-bridge-ros2dds ◄──┼───┤  same stack  │
- │ vl_fusion ◄── all VLs ─────────────┘   (/swarm/.* only)         │   │              │
- │     │ vl_fused                                                  │   └──────────────┘
- │     ▼                                                           │
- │ formation_follower ──► PX4 (velocity/accel/yaw) ◄─ MicroXRCE    │
- │   · slot table (leaderless gossip)   · avoidance                │
- │   · membership                       · failsafe MDP             │
- └───────────────────────────────────────────────────────────────┘
+```mermaid
+flowchart TB
+  subgraph drone["One drone: its own set of processes, ROS_DOMAIN_ID = 10 + id"]
+    VL["virtual_leader"]
+    FU["vl_fusion"]
+    FF["formation_follower<br/>slot table (leaderless gossip), membership,<br/>avoidance, failsafe MDP"]
+    PX["PX4"]
+    Z["zenoh-bridge-ros2dds<br/>/swarm/* only"]
+    VL -->|"/swarm/vl_state"| FU
+    VL --> Z
+    Z -->|"VLs of the other drones"| FU
+    FU -->|"vl_fused"| FF
+    FF <-->|"drone_state, slot_table, command"| Z
+    FF -->|"velocity, acceleration, yaw (Micro XRCE-DDS)"| PX
+  end
+  Z <--> O["Other drones<br/>(same stack)"]
 ```
 
 Shared topics (`/swarm/...`): `vl_state`, `drone_state` (position, velocity, membership, table hash,

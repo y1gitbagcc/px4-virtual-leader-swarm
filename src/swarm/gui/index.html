@@ -35,7 +35,7 @@
   .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
   .name { font-weight: 600; }
   .badge { margin-left: auto; font-size: 11px; padding: 1px 8px; border-radius: 999px; background: #232b37; }
-  .badge.UYE { color: var(--good); } .badge.KATILIYOR { color: var(--info); } .badge.AYRILIYOR { color: var(--warn); } .badge.TEKIL { color: var(--dim); }
+  .badge.MEMBER { color: var(--good); } .badge.JOINING { color: var(--info); } .badge.LEAVING { color: var(--warn); } .badge.SOLO { color: var(--dim); }
   .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 6px; font-size: 12px; color: var(--dim); }
   .stats b { display: block; color: var(--text); font-weight: 500; font-size: 13px; }
   .stats b.bad { color: var(--bad); } .stats b.warn { color: var(--warn); } .stats b.dim { color: var(--dim); font-weight: 400; }
@@ -111,7 +111,6 @@
 'use strict';
 const COLORS = ['#4aa3ff', '#ff8a4a', '#43c07a', '#d36bff', '#ffd04a', '#4af0e0', '#ff5a8a', '#a0e04a'];
 const FORMS = { square: 'Square', arrow: 'Arrowhead', line: 'Line' };   // keys are the protocol names
-const MEMBERS = { UYE: 'MEMBER', KATILIYOR: 'JOINING', AYRILIYOR: 'LEAVING', TEKIL: 'SOLO' };
 const $ = (id) => document.getElementById(id);
 let S = null, selected = null, picking = false, lastMsg = 0;
 const trails = {}, cam = { yaw: 0.9, pitch: 0.6, dist: 90, target: [0, 0, 15] };
@@ -238,7 +237,7 @@ function buildCard(d) {
 function updateStats() {
   for (const d of S.drones) {
     const c = $('list').querySelector(`.drone[data-id="${d.id}"]`); if (!c) continue;
-    const b = c.querySelector('.badge'); b.textContent = d.armed ? MEMBERS[d.membership] : (d.ready ? 'READY' : 'ON GROUND'); b.className = 'badge ' + (d.armed ? d.membership : '');
+    const b = c.querySelector('.badge'); b.textContent = d.armed ? d.membership : (d.ready ? 'READY' : 'ON GROUND'); b.className = 'badge ' + (d.armed ? d.membership : '');
     const set = (k, v, cls) => { const el = c.querySelector(`[data-k="${k}"]`); el.textContent = v; el.className = cls || ''; };
     set('vl', d.vl_swarm ? 'contributes to the swarm VL' : 'follows the swarm VL', d.vl_swarm ? '' : 'dim');
     set('alt', fmt(-d.position[2]) + ' m'); set('spd', fmt(d.speed) + ' m/s');
@@ -390,7 +389,7 @@ function pickGround(e) {
 // Swarm members for the camera (else everyone airborne), so a far solo drone does not spoil the view
 function swarmPoints() {
   const air = S.drones.filter((d) => d.position[2] < -2);
-  const members = air.filter((d) => d.membership !== 'TEKIL');
+  const members = air.filter((d) => d.membership !== 'SOLO');
   return (members.length ? members : air).map((d) => w3(d.position));
 }
 function fit() {

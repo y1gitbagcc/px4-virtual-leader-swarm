@@ -37,14 +37,14 @@ public:
       "/swarm/vl_state", qos, [this](const VlState & msg) {
         if (t0_ <= 0.0 && msg.mission_hash == hash_ && msg.drone_id != id_ && msg.t0 > 0.0) {
           t0_ = msg.t0;
-          RCLCPP_INFO(get_logger(), "t0=%.3f drone %u'dan alindi", t0_, msg.drone_id);
+          RCLCPP_INFO(get_logger(), "t0=%.3f taken from drone %u", t0_, msg.drone_id);
         }
       });
     // Joystick: when a reference arrives the leader passes to the operator (one-way: until the mission ends). If the GCS drops the leader stops and holds.
     teleop_sub_ = create_subscription<TeleopRef>(
       "/swarm/teleop_ref", qos, [this](const TeleopRef & m) {
         if (m.mission_hash != hash_) {return;}
-        if (!manual_) {RCLCPP_WARN(get_logger(), "KUMANDA: lider operatore gecti");}
+        if (!manual_) {RCLCPP_WARN(get_logger(), "TELEOP: the operator now drives the leader");}
         manual_ = true;
         reference_ = {m.position, m.velocity, m.acceleration, m.yaw, m.yaw_rate};
         reference_stamp_ = rclcpp::Time(m.stamp).seconds();
@@ -60,14 +60,14 @@ public:
       });
     timer_ = create_wall_timer(std::chrono::milliseconds(50), [this]() {tick();});
     RCLCPP_INFO(
-      get_logger(), "drone %u, gorev ozeti %08x, tur %.1f s (sonsuz), t0=%.3f",
+      get_logger(), "drone %u, mission hash %08x, lap %.1f s (repeats), t0=%.3f",
       id_, hash_, trajectory_->lap_duration(), t0_);
   }
 
 private:
   void tick() {
     if (t0_ <= 0.0) {
-      RCLCPP_INFO_THROTTLE(get_logger(), *get_clock(), 5000, "t0 bekleniyor");
+      RCLCPP_INFO_THROTTLE(get_logger(), *get_clock(), 5000, "waiting for t0");
       return;
     }
     const rclcpp::Time now = this->now();

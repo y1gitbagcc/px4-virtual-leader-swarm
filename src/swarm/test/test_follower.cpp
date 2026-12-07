@@ -49,7 +49,7 @@ TEST(Follower, CatchesUpAndStaysInBandWhileCruising) {
     error = cmd.slot_error;
     if (i > 1500) {worst_late = std::max(worst_late, error);}
   }
-  std::printf("son slot hatasi %.2f m, 30. saniyeden sonra en buyuk %.2f m\n", error, worst_late);
+  std::printf("final slot error %.2f m, max after second 30: %.2f m\n", error, worst_late);
   EXPECT_LT(worst_late, 2.0);
 }
 

@@ -73,11 +73,11 @@ private:
     pub_->publish(out);
 
     if (!r.valid) {
-      RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 2000, "gecerli sanal lider YOK");
+      RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 2000, "NO valid virtual leader");
     } else if (!r.own_used || r.rejected > 0) {
       RCLCPP_WARN_THROTTLE(
-        get_logger(), *get_clock(), 2000, "kullanilan=%d atilan=%d kendi_lideri=%s",
-        r.used, r.rejected, r.own_used ? "var" : "YOK");
+        get_logger(), *get_clock(), 2000, "used=%d rejected=%d own_leader=%s",
+        r.used, r.rejected, r.own_used ? "yes" : "NO");
     }
   }
 

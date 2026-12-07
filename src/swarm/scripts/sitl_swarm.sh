@@ -13,8 +13,8 @@
 RUN=${1:-/tmp/swarm_sitl}
 PX4=${PX4_DIR:-$HOME/PX4-Autopilot}/build/px4_sitl_default
 AGENT=${XRCE_AGENT:-$(command -v MicroXRCEAgent)}   # if not on PATH: XRCE_AGENT=<path>
-[ -x "$AGENT" ] || { echo "MicroXRCEAgent bulunamadi (XRCE_AGENT=<yol> verin)"; exit 1; }
-[ -x "$PX4/bin/px4" ] || { echo "PX4 SITL yok: $PX4/bin/px4 (PX4_DIR=<PX4-Autopilot klasoru> verin)"; exit 1; }
+[ -x "$AGENT" ] || { echo "MicroXRCEAgent not found (set XRCE_AGENT=<path>)"; exit 1; }
+[ -x "$PX4/bin/px4" ] || { echo "PX4 SITL not found: $PX4/bin/px4 (set PX4_DIR=<PX4-Autopilot folder>)"; exit 1; }
 SHARE=$(ros2 pkg prefix swarm)/share/swarm
 EAST=(-12 -4 4 12 22)         # ground layout (m)
 POSE=()
@@ -71,13 +71,13 @@ setsid zenoh-bridge-ros2dds peer -c "$SHARE/config/zenoh_bridge.json5" -d 10 \
 pids+=($!)
 ROS_DOMAIN_ID=10 setsid ros2 run swarm swarm_gui.py --host "${GUI_HOST:-127.0.0.1}" --port "${GUI_PORT:-8080}" --sim-run-dir "$RUN" >"$RUN/gui.log" 2>&1 &
 pids+=($!)
-echo "Arayuz: http://localhost:${GUI_PORT:-8080}"
+echo "UI: http://localhost:${GUI_PORT:-8080}"
 if [ "${GUI_OPEN:-1}" = 1 ] && [ -n "${DISPLAY:-}" ]; then (sleep 4; xdg-open "http://localhost:${GUI_PORT:-8080}" >/dev/null 2>&1 &) ; fi
-echo "PX4 EKF'lerin oturmasi bekleniyor..."
+echo "Waiting for the PX4 EKFs to settle..."
 sleep 25
 
 T0=$(( $(date +%s) + 25 )).0
-echo "kalkis: 25 s sonra (t0=$T0)"
+echo "takeoff in 25 s (t0=$T0)"
 declare -A swap
 for pair in ${SWAP:-}; do swap[${pair%:*}]=${pair#*:}; swap[${pair#*:}]=${pair%:*}; done
 for id in $(seq 1 "$N"); do
@@ -95,7 +95,7 @@ done
 if [ -n "${SIM_SECONDS:-}" ]; then
   sleep "$SIM_SECONDS"
 else
-  echo "Calisiyor. Kapatmak icin Ctrl+C."
+  echo "Running. Press Ctrl+C to stop."
   sleep infinity &
   wait $!
 fi

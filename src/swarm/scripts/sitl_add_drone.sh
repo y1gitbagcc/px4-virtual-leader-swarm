@@ -3,12 +3,12 @@
 # Usage: sitl_add_drone.sh <drone_id> <run_directory> [east,north]
 # <run_directory>: the directory used by sitl_swarm.sh (contains swarm.env).
 id=$1; RUN=$2
-[[ $id =~ ^[0-9]+$ ]] && [ "$id" -ge 2 ] && [ "$id" -le 90 ] || { echo "dron id 2..90 olmali"; exit 1; }
-[ -f "$RUN/swarm.env" ] || { echo "$RUN/swarm.env yok (simulasyon calismiyor?)"; exit 1; }
+[[ $id =~ ^[0-9]+$ ]] && [ "$id" -ge 2 ] && [ "$id" -le 90 ] || { echo "drone id must be 2..90"; exit 1; }
+[ -f "$RUN/swarm.env" ] || { echo "$RUN/swarm.env not found (is the simulation running?)"; exit 1; }
 source "$RUN/swarm.env"
 export GZ_PARTITION
 i=$((id - 1)); dir=$RUN/px4_$i
-[ -e "$dir" ] && { echo "dron $id zaten var"; exit 1; }
+[ -e "$dir" ] && { echo "drone $id already exists"; exit 1; }
 pose=${3:-$((-12 + 8 * i)),0}          # a row on the ground, 8 m apart
 export ROS_AUTOMATIC_DISCOVERY_RANGE=SUBNET
 if [ "$HEADLESS" = 1 ]; then export HEADLESS=1; else unset HEADLESS; fi
@@ -27,4 +27,4 @@ echo $! >>"$RUN/pids"
 ROS_DOMAIN_ID=$((10 + id)) setsid ros2 launch swarm drone.launch.py drone_id:="$id" t0:=0.0 \
   fly:=true auto_arm:=true "swarm_ids:=$INITIAL_IDS" >"$RUN/drone_$id.log" 2>&1 &
 echo $! >>"$RUN/pids"
-echo "dron $id basladi ($pose)"
+echo "drone $id started ($pose)"

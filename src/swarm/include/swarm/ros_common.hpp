@@ -30,7 +30,7 @@ inline MissionConfig load_mission(rclcpp::Node & node) {
   c.transition = node.declare_parameter<double>("transition", c.transition);
   const auto flat = node.declare_parameter<std::vector<double>>("waypoints", std::vector<double>{});
   if (flat.size() % 3 != 0) {
-    throw std::invalid_argument("waypoints: [kuzey, dogu, irtifa] uclusu olmali");
+    throw std::invalid_argument("waypoints must be [north, east, altitude] triples");
   }
   for (size_t i = 0; i < flat.size(); i += 3) {c.waypoints.push_back({flat[i], flat[i + 1], flat[i + 2]});}
   return c;
@@ -38,7 +38,7 @@ inline MissionConfig load_mission(rclcpp::Node & node) {
 
 inline uint8_t load_drone_id(rclcpp::Node & node) {
   const auto id = node.declare_parameter<int64_t>("drone_id", 1);
-  if (id < 1 || id > 255) {throw std::invalid_argument("drone_id 1..255 olmali");}
+  if (id < 1 || id > 255) {throw std::invalid_argument("drone_id must be 1..255");}
   return static_cast<uint8_t>(id);
 }
 

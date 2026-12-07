@@ -52,8 +52,8 @@ private:
   void log() {
     if (++ticks_ % 25 != 0) {return;}   // every 5 s
     RCLCPP_INFO(
-      node_.get_logger(), "saat: gps_ofseti=%+.3f s (hedef %+.3f) kilit=%s ornek=%zu",
-      offset(), estimator_.target(), locked() ? "evet" : "HAYIR", estimator_.samples());
+      node_.get_logger(), "clock: gps_offset=%+.3f s (target %+.3f) locked=%s samples=%zu",
+      offset(), estimator_.target(), locked() ? "yes" : "NO", estimator_.samples());
   }
 
   rclcpp::Node & node_;

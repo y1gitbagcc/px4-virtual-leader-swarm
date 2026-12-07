@@ -120,7 +120,7 @@ def watch(seconds, tag):
                 PHASE['sep'] = min(PHASE['sep'], s['min_separation'])
         if s and PHASE:
             for d in s['drones']:
-                if d['membership'] == 'UYE' and d['slot_error'] is not None:
+                if d['membership'] == 'MEMBER' and d['slot_error'] is not None:
                     PHASE['slot'] = max(PHASE['slot'], d['slot_error'])
             ag = s['table_agree']
             if ag['total']:
@@ -319,7 +319,7 @@ def clock():
     end()
     clock_lines = []
     for line in open(os.path.join(ARGS.out, 'run', 'drone_3.log'), errors='replace'):
-        if 'saat:' in line and 'formation_follower' in line:
+        if 'clock: gps_offset' in line and 'formation_follower' in line:
             clock_lines.append(line.strip()[-90:])
     log('clock estimator log of drone 3 (follower), every ~25 s:')
     for line in clock_lines[::5][:12]:
@@ -490,7 +490,7 @@ def report():
         path = os.path.join(run, f'drone_{i}.log')
         if not os.path.exists(path):
             continue
-        keys = ('ARIZA', 'Uyelik', 'Durum', 'inis noktasi', 'tablo v')
+        keys = ('FAILSAFE', 'Membership:', 'State:', 'landing point', 'table v')
         lines = [re.sub(r'^.*?\[formation_follower\]: ', '', l.strip()) for l in open(path, errors='replace')
                  if 'formation_follower' in l and any(k in l for k in keys)]
         log(f'--- drone {i} events (last 12)')

@@ -151,7 +151,7 @@ This is an engineering prototype that combines known building blocks; it does no
 * Mission is a fixed waypoint loop from `config/mission.yaml`; no in-flight mission upload or payload interface.
 * Failsafe rewards and transition probabilities are hand-chosen, not tuned.
 * Tested with up to 6 drones.
-* Code comments, docs and the web UI are English; runtime log messages and flight-state names are Turkish (the scenario scripts parse some log lines).
+* The scenario scripts parse some log lines, so keep them in step when changing log messages.
 
 ## Repository layout
 

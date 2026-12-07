@@ -1,10 +1,10 @@
 // Flight node of a swarm drone. Sends ONLY velocity + acceleration + yaw to PX4 (position = NaN).
-// Flight phases (state names are Turkish in the logs): BEKLE (wait) -> HAZIR (ready) -> ARM -> UCUS (flight) -> INIS (landing) -> BITTI (done)
-// (a drone not on the takeoff list: YEDEK (standby) -> join command -> ARM -> UCUS)
+// Flight phases: WAIT -> READY -> ARMING -> FLY -> LAND -> DONE
+// (a drone not on the takeoff list: STANDBY -> join command -> ARMING -> FLY)
 // Return home (PX4 RTL is not used): the virtual leader flies home and descends; members follow
 // without breaking the formation and land in their slots. Solo drones fly to their own takeoff points
 // at per-ID altitudes after the RETURN_HOME announcement.
-// Membership (within UCUS): UYE (member) -> AYRILIYOR (leaving) -> TEKIL (solo) -> KATILIYOR (joining) -> UYE
+// Membership (within FLY): MEMBER -> LEAVING -> SOLO -> JOINING -> MEMBER
 // Without a coordinator every drone computes the slot table from the same inputs; everyone applies it at the common time.
 #include <algorithm>
 #include <array>
@@ -68,7 +68,7 @@ public:
     if (mission_.formation_names.empty() ||
       mission_.formation_names.size() != mission_.formation_times.size())
     {
-      throw std::invalid_argument("formation_names ve formation_times ayni uzunlukta olmali");
+      throw std::invalid_argument("formation_names and formation_times must have the same length");
     }
     // drones that take part in the common takeoff; those not listed join later
     for (const auto v : declare_parameter<std::vector<int64_t>>("swarm_ids", std::vector<int64_t>{1})) {
@@ -160,7 +160,7 @@ public:
         if (m.formation_stamp > reg_stamp_) {adopt_formation(m.formation_stamp, m.formation_manual, m.formation);}
         if (m.returning && !rth_) {   // the command may not have reached us: if another drone is returning home, so do we
           rth_ = true;
-          RCLCPP_WARN(get_logger(), "dron %u eve donuyor: gorev sonlandirildi", m.drone_id);
+          RCLCPP_WARN(get_logger(), "drone %u is returning home: mission ended", m.drone_id);
         }
       }, [](const DroneState & m) {return m.drone_id;}));
     const auto reliable = rclcpp::QoS(rclcpp::KeepLast(10)).reliable();
@@ -193,15 +193,15 @@ private:
 
   void set_state(State s, const std::string & why) {
     state_ = s;
-    static const char * names[] = {"BEKLE", "HAZIR", "YEDEK", "ARM", "UCUS", "INIS", "BITTI"};
-    RCLCPP_INFO(get_logger(), "Durum: %s (%s)", names[static_cast<int>(s)], why.c_str());
+    static const char * names[] = {"WAIT", "READY", "STANDBY", "ARMING", "FLY", "LAND", "DONE"};
+    RCLCPP_INFO(get_logger(), "State: %s (%s)", names[static_cast<int>(s)], why.c_str());
   }
 
   void set_membership(uint8_t m, const std::string & why) {
     membership_ = m;
-    static const char * names[] = {"TEKIL", "KATILIYOR", "UYE", "AYRILIYOR"};
+    static const char * names[] = {"SOLO", "JOINING", "MEMBER", "LEAVING"};
     RCLCPP_INFO(
-      get_logger(), "Uyelik: %s (%s) t=%.1f", names[m], why.c_str(), leader_ok() ? mission_time() : 0.0);
+      get_logger(), "Membership: %s (%s) t=%.1f", names[m], why.c_str(), leader_ok() ? mission_time() : 0.0);
   }
 
   swarm::Vec3 common_position() const {
@@ -296,7 +296,7 @@ private:
     if (!next) {return;}
     table_ = *next;
     RCLCPP_INFO(
-      get_logger(), "tablo v%u onerildi: %zu dron, formasyon=%s, t=%.1f'de",
+      get_logger(), "table v%u proposed: %zu drones, formation=%s, at t=%.1f",
       table_.version, table_.goals.size(), table_.formation.c_str(), table_.apply_time);
     publish_table(table_);
   }
@@ -330,17 +330,17 @@ private:
 
   // Every takeoff drone builds the first table itself from the ground positions (same input, same result). Takeoff is vertical.
   std::string make_first_table() {
-    if (!peers_present()) {return "suru uyeleri gorunmuyor";}
+    if (!peers_present()) {return "swarm members not visible";}
     std::map<uint8_t, swarm::Vec3> starts;
     for (const auto id : initial_) {
       starts[id] = id == id_ ? common_position() : swarm::Vec3(peers_[id].msg.position);
     }
     for (const auto & [a, pa] : starts) {
       if (std::hypot(pa[0], pa[1]) > 50.0 || std::abs(pa[2]) > 5.0) {
-        return "bir dron gorev orijinine uzak (orijin yanlis olabilir)";
+        return "a drone is far from the mission origin (the origin may be wrong)";
       }
       for (const auto & [b, pb] : starts) {
-        if (a < b && std::hypot(pa[0] - pb[0], pa[1] - pb[1]) < 4.0) {return "yerde iki dron 4 m'den yakin";}
+        if (a < b && std::hypot(pa[0] - pb[0], pa[1] - pb[1]) < 4.0) {return "two drones are closer than 4 m on the ground";}
       }
     }
     std::map<uint8_t, swarm::Vec3> flat = starts;
@@ -379,27 +379,27 @@ private:
     if (c.command == SwarmCommand::RETURN_HOME) {   // only for everyone (drone_id=0)
       if (c.drone_id == 0 && !rth_) {
         rth_ = true;
-        RCLCPP_WARN(get_logger(), "GOREV SONLANDIRILDI: eve donuluyor");
+        RCLCPP_WARN(get_logger(), "MISSION ENDED: returning home");
       }
       return;
     }
     if (rth_) {
-      RCLCPP_WARN(get_logger(), "gorev sonlandirildi: komut kabul edilmiyor");
+      RCLCPP_WARN(get_logger(), "mission ended: command not accepted");
       return;
     }
     if (c.command == SwarmCommand::SET_FORMATION) {
       const std::set<std::string> known{"square", "arrow", "line"};
       if (!known.count(c.formation)) {
-        RCLCPP_WARN(get_logger(), "bilinmeyen formasyon: %s", c.formation.c_str());
+        RCLCPP_WARN(get_logger(), "unknown formation: %s", c.formation.c_str());
         return;
       }
       adopt_formation(c.stamp > 0.0 ? c.stamp : now().seconds(), true, c.formation);
-      RCLCPP_INFO(get_logger(), "formasyon elle secildi: %s", c.formation.c_str());
+      RCLCPP_INFO(get_logger(), "formation selected manually: %s", c.formation.c_str());
       return;
     }
     if (c.command == SwarmCommand::AUTO_FORMATION) {
       adopt_formation(c.stamp > 0.0 ? c.stamp : now().seconds(), false, "");
-      RCLCPP_INFO(get_logger(), "formasyon programa birakildi");
+      RCLCPP_INFO(get_logger(), "formation handed back to the schedule");
       return;
     }
     if (c.drone_id == 0) {return;}
@@ -407,22 +407,22 @@ private:
       if (state_ == State::STANDBY) {
         want_join_ = true;
         ticks_ = 0;
-        set_state(State::ARMING, "katil komutu: tekil kalkis");
+        set_state(State::ARMING, "join command: solo takeoff");
       } else if (state_ == State::FLY && membership_ == DroneState::SOLO) {
         want_join_ = true;
         solo_goal_ = above_formation(common_position());
       } else {
-        RCLCPP_WARN(get_logger(), "katil komutu su an gecersiz");
+        RCLCPP_WARN(get_logger(), "join command not valid right now");
       }
     } else if (c.command == SwarmCommand::LEAVE) {
       auto_rejoin_ = false;
       if (state_ == State::FLY && membership_ != DroneState::SOLO) {
         want_join_ = false;
-        set_membership(DroneState::LEAVING, "ayril komutu");
+        set_membership(DroneState::LEAVING, "leave command");
       }
     } else if (c.command == SwarmCommand::GOTO) {
       if (c.target[2] < min_altitude_) {
-        RCLCPP_WARN(get_logger(), "goto reddedildi: irtifa %.1f m altinda olamaz", min_altitude_);
+        RCLCPP_WARN(get_logger(), "goto rejected: altitude cannot be below %.1f m", min_altitude_);
         return;
       }
       auto_rejoin_ = false;
@@ -431,13 +431,13 @@ private:
         has_pending_goal_ = true;
         want_join_ = false;
         ticks_ = 0;
-        set_state(State::ARMING, "goto: tekil kalkis");
+        set_state(State::ARMING, "goto: solo takeoff");
         return;
       }
       const bool solo = state_ == State::FLY &&
         (membership_ == DroneState::SOLO || membership_ == DroneState::LEAVING);
       if (!solo) {
-        RCLCPP_WARN(get_logger(), "goto reddedildi: dron su an surude ya da ucmuyor (once ayril)");
+        RCLCPP_WARN(get_logger(), "goto rejected: drone is in the swarm or not flying (leave first)");
         return;
       }
       has_pending_goal_ = true;
@@ -494,7 +494,7 @@ private:
     const bool below = position[2] > formation + 4.0;   // NED
     if (!below || target_down > formation + 4.0) {return target_down;}
     if (swarm::column_clear(position, known_neighbors(), column_radius_, 10.0)) {return target_down;}
-    RCLCPP_INFO_THROTTLE(get_logger(), *get_clock(), 2000, "ust dolu, tirmanis bekliyor");
+    RCLCPP_INFO_THROTTLE(get_logger(), *get_clock(), 2000, "airspace above is occupied, holding the climb");
     return std::min(position[2], formation + join_height_);
   }
 
@@ -513,7 +513,7 @@ private:
       }
     }
     if (r.nearest < 4.0) {
-      RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 1000, "komsu %.2f m!", r.nearest);
+      RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 1000, "neighbour %.2f m!", r.nearest);
     }
     return r;
   }
@@ -558,16 +558,16 @@ private:
     if (fs_action_ == previous) {return;}
     const auto & s = failsafe_->state();
     RCLCPP_WARN(
-      get_logger(), "ARIZA POLITIKASI: %s -> %s (lider=%d baglanti=%d batarya=%d gps=%d uzun=%d)",
+      get_logger(), "FAILSAFE: %s -> %s (leader=%d link=%d battery=%d gps=%d long=%d)",
       swarm::action_name(previous), swarm::action_name(fs_action_), s.leader, s.link, s.battery,
       s.gps, s.long_degraded);
     if (fs_action_ == swarm::Action::LAND) {
-      set_state(State::LAND, "ariza: oldugu yere iniyor");
+      set_state(State::LAND, "failsafe: landing in place");
     } else if (fs_action_ == swarm::Action::HOLD) {
       want_join_ = false;
       has_pending_goal_ = false;
       if (membership_ == DroneState::MEMBER || membership_ == DroneState::JOINING) {
-        set_membership(DroneState::LEAVING, "ariza: bekle");
+        set_membership(DroneState::LEAVING, "failsafe: hold");
       } else if (membership_ == DroneState::SOLO) {
         solo_goal_ = common_position();
       }
@@ -628,9 +628,9 @@ private:
     const double t = leader_ok() ? mission_time() : 0.0;
 
     if (state_ == State::LAND) {land(); return;}
-    if (state_ == State::FLY && !armed()) {set_state(State::DONE, "ucusta disarm"); return;}
+    if (state_ == State::FLY && !armed()) {set_state(State::DONE, "disarmed in flight"); return;}
     if (state_ == State::FLY && !offboard()) {
-      set_state(State::DONE, "offboard'dan cikildi, karisilmiyor");
+      set_state(State::DONE, "left offboard, not interfering");
       return;
     }
     if (state_ == State::FLY && failsafe_on_) {
@@ -639,37 +639,37 @@ private:
     }
     // no position: send nothing, let PX4 fall back on its own offboard-loss failsafe
     if (!pos_ok || !fresh(status_time_, 2.0)) {
-      RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 2000, "PX4 konumu/durumu bekleniyor");
+      RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 2000, "waiting for PX4 position/status");
       return;
     }
 
     // Mission ended but this drone is not flying yet: it must not take off
     if (rth_ && state_ != State::FLY) {
       if (armed()) {send_command(VehicleCommand::VEHICLE_CMD_COMPONENT_ARM_DISARM, 0.0F);}
-      set_state(State::DONE, "gorev sonlandirildi, kalkilmiyor");
+      set_state(State::DONE, "mission ended, not taking off");
       return;
     }
 
     switch (state_) {
       case State::WAIT:
         if (!leader_ok()) {
-          RCLCPP_INFO_THROTTLE(get_logger(), *get_clock(), 3000, "sanal lider bekleniyor");
+          RCLCPP_INFO_THROTTLE(get_logger(), *get_clock(), 3000, "waiting for the virtual leader");
           return;
         }
-        if (late_) {set_state(State::STANDBY, "katil komutu bekleniyor"); return;}
-        if (t > -arm_lead_) {set_state(State::DONE, "t0 icin gec kalindi, kalkilmayacak"); return;}
-        set_state(State::READY, "kalkisa " + std::to_string(-t) + " s");
+        if (late_) {set_state(State::STANDBY, "waiting for the join command"); return;}
+        if (t > -arm_lead_) {set_state(State::DONE, "too late for t0, will not take off"); return;}
+        set_state(State::READY, "takeoff in " + std::to_string(-t) + " s");
         break;
 
       case State::READY:
-        if (!leader_ok()) {set_state(State::WAIT, "sanal lider kayboldu"); return;}
+        if (!leader_ok()) {set_state(State::WAIT, "virtual leader lost"); return;}
         hold();
         if (table_.version == 0 && t >= -arm_lead_ - 2.0) {
           const auto problem = make_first_table();
-          if (!problem.empty()) {set_state(State::DONE, problem + ", arm yok"); return;}
+          if (!problem.empty()) {set_state(State::DONE, problem + ", not arming"); return;}
         }
         if (t >= -arm_lead_) {
-          if (!swarm_agrees(false)) {set_state(State::DONE, "suru hazir degil / tablo yok, arm yok"); return;}
+          if (!swarm_agrees(false)) {set_state(State::DONE, "swarm not ready / no table, not arming"); return;}
           ticks_ = 0;
           set_state(State::ARMING, "offboard + arm");
         }
@@ -683,12 +683,12 @@ private:
         if (!(armed() && offboard())) {request_offboard_and_arm();}
         if (late_) {
           if (armed() && offboard() && leader_ok()) {
-            set_state(State::FLY, "tekil kalkis");
+            set_state(State::FLY, "solo takeoff");
             membership_ = DroneState::SOLO;
             home_ = common_position();
             solo_goal_ = above_formation(home_);
           } else if (ticks_ > 600) {   // retry for 30 s until the EKF of a newly started drone settles
-            set_state(State::STANDBY, "arm olmadi");
+            set_state(State::STANDBY, "arming failed");
           }
         } else if (t >= 0.0) {
           // common takeoff: if not everyone is armed at t0 nobody takes off
@@ -702,10 +702,10 @@ private:
             }
             in_table_ = true;
             membership_ = DroneState::MEMBER;
-            set_state(State::FLY, "kalkis");
+            set_state(State::FLY, "takeoff");
           } else if (t > 1.0) {
             if (armed()) {send_command(VehicleCommand::VEHICLE_CMD_COMPONENT_ARM_DISARM, 0.0F);}
-            set_state(State::DONE, "t0'da suru hazir degildi, kalkilmadi");
+            set_state(State::DONE, "swarm was not ready at t0, did not take off");
           }
         }
         break;
@@ -727,7 +727,7 @@ private:
       const auto r = avoid({0, 0, 0}, common_position()[2]);
       send_setpoint(r.velocity, {0, 0, 0}, pos_.heading, 0.0);
       // with the policy off the old behaviour: land after 5 s; with it on the policy (HOLD -> HOME) decides
-      if (!fresh(leader_time_, failsafe_on_ ? 120.0 : 5.0)) {set_state(State::LAND, "sanal lider yok");}
+      if (!fresh(leader_time_, failsafe_on_ ? 120.0 : 5.0)) {set_state(State::LAND, "no virtual leader");}
       return;
     }
 
@@ -744,13 +744,13 @@ private:
       // a member whose slot was released for silence (link is back): rejoins on its own
       auto_rejoin_ = membership_ == DroneState::MEMBER;
       solo_goal_ = position;
-      set_membership(DroneState::SOLO, auto_rejoin_ ? "tabloda slot yok, yeniden katilacak" : "tabloda slot yok");
+      set_membership(DroneState::SOLO, auto_rejoin_ ? "no slot in the table, will rejoin" : "no slot in the table");
     }
     // when it leaves the failure state (LAYER), a pending rejoin starts
     if (auto_rejoin_ && membership_ == DroneState::SOLO && fs_action_ == swarm::Action::CONTINUE && !want_join_) {
       want_join_ = true;
       auto_rejoin_ = false;
-      RCLCPP_INFO(get_logger(), "yeniden katilma basliyor");
+      RCLCPP_INFO(get_logger(), "starting to rejoin");
     }
 
     // joining goes to the slot in the table, leaving (while I still have a slot in the table) goes above the slot
@@ -809,7 +809,7 @@ private:
       homing_ = std::make_unique<swarm::HomeReturn>(position, home_, layer_down());
       want_join_ = false;
       membership_ = DroneState::SOLO;
-      RCLCPP_INFO(get_logger(), "Eve donus basladi t=%.1f", t);
+      RCLCPP_INFO(get_logger(), "Return home started t=%.1f", t);
     }
     const auto safe = avoid(
       swarm::go_to(homing_->goal(position), position, solo_speed_), homing_->down(), false);
@@ -819,8 +819,8 @@ private:
     const double away = std::hypot(position[0] - home_[0], position[1] - home_[1]);
     const bool over_home = homing_->arrived(position, {pos_.vx, pos_.vy, pos_.vz});
     if (over_home || steady() - return_started_ > 300.0) {
-      RCLCPP_INFO(get_logger(), "ev uzakligi %.2f m", away);
-      set_state(State::LAND, over_home ? "evin ustunde" : "donus zaman asimi, oldugu yere");
+      RCLCPP_INFO(get_logger(), "distance from home %.2f m", away);
+      set_state(State::LAND, over_home ? "above home" : "return timed out, landing here");
     }
   }
 
@@ -848,7 +848,7 @@ private:
       // become solo once separated enough vertically
       if (!in_table_ || std::abs(position[2] - altitude_ref) < 1.5) {
         solo_goal_ = above_formation(position);
-        set_membership(DroneState::SOLO, "ayrildi");
+        set_membership(DroneState::SOLO, "left the swarm");
       }
     } else if (membership_ == DroneState::SOLO) {
       if (has_pending_goal_) {
@@ -861,10 +861,10 @@ private:
         applied_ = 0;
         descending_ = false;
         freeze_join_offset();
-        set_membership(DroneState::JOINING, "katilma irtifasinda");
+        set_membership(DroneState::JOINING, "at join altitude");
       }
     } else if (membership_ == DroneState::JOINING) {
-      if (in_table_ && descending_ && error < 2.0) {set_membership(DroneState::MEMBER, "slota oturdu");}
+      if (in_table_ && descending_ && error < 2.0) {set_membership(DroneState::MEMBER, "seated in slot");}
     }
   }
 
@@ -895,7 +895,7 @@ private:
     }
     RCLCPP_INFO_THROTTLE(
       get_logger(), *get_clock(), 1000,
-      "t=%.1f uyelik=%u slot_hatasi=%.2f m irtifa=%.1f m komsu=%.1f m kacinma=%d tablo=v%u/%zu",
+      "t=%.1f membership=%u slot_error=%.2f m altitude=%.1f m neighbour=%.1f m avoiding=%d table=v%u/%zu",
       t, membership_, error, -common_position()[2], safe.nearest, safe.active, applied_,
       table_.goals.size());
   }
@@ -904,14 +904,14 @@ private:
     if (!armed()) {
       RCLCPP_INFO(
         get_logger(),
-        "Ozet: uyeyken slot hatasi rms=%.2f m, en buyuk=%.2f m, en yakin komsu=%.2f m, kacinma=%.1f s",
+        "Summary: slot error as member rms=%.2f m, max=%.2f m, closest neighbour=%.2f m, avoiding=%.1f s",
         samples_ ? std::sqrt(sum_sq_ / samples_) : 0.0, max_error_, min_neighbor_,
         0.05 * static_cast<double>(avoid_ticks_));
       const auto p = common_position();
       RCLCPP_INFO(
-        get_logger(), "inis noktasi kuzey=%.2f dogu=%.2f, kendi kalkis noktasindan %.2f m",
+        get_logger(), "landing point north=%.2f east=%.2f, %.2f m from own takeoff point",
         p[0], p[1], std::hypot(p[0] - home_[0], p[1] - home_[1]));
-      set_state(State::DONE, "indi");
+      set_state(State::DONE, "landed");
       return;
     }
     // if the pilot switched to another mode do not command again

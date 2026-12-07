@@ -24,7 +24,7 @@ std::vector<Vec3> formation_offsets(const std::string & name, size_t count, doub
         static_cast<double>(i % columns) * spacing, 0.0};
     }
   } else {
-    throw std::invalid_argument("bilinmeyen formasyon: " + name);
+    throw std::invalid_argument("unknown formation: " + name);
   }
   Vec3 center{};
   for (const auto & p : out) {

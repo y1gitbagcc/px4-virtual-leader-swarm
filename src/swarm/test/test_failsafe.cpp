@@ -45,7 +45,7 @@ TEST(Policy, BadGpsLandsEverywhere) {
     const EnvState s = Policy::from_index(i);
     if (s.gps != 1) {continue;}
     for (const auto prev : {Action::CONTINUE, Action::LAYER, Action::HOLD}) {
-      EXPECT_EQ(policy().act(s, prev), Action::LAND) << "durum " << i;
+      EXPECT_EQ(policy().act(s, prev), Action::LAND) << "state " << i;
     }
   }
 }
@@ -54,7 +54,7 @@ TEST(Policy, NeverContinuesWhenUnsafe) {
   for (int i = 0; i < Policy::kStates; ++i) {
     const EnvState s = Policy::from_index(i);
     const bool unsafe = s.leader == 0 || s.link == 0 || s.battery > 0 || s.gps == 1;
-    if (unsafe) {EXPECT_NE(policy().act(s, Action::CONTINUE), Action::CONTINUE) << "durum " << i;}
+    if (unsafe) {EXPECT_NE(policy().act(s, Action::CONTINUE), Action::CONTINUE) << "state " << i;}
   }
 }
 

@@ -79,35 +79,35 @@ void check(const char * name, const std::vector<Vec3> & start, const std::vector
 {
   const auto off = simulate(start, goal, move_time, false, cruise);
   const auto on = simulate(start, goal, move_time, true, cruise);
-  std::printf("%-14s kacinmasiz en yakin %.2f m, kacinmali %.2f m, son slot hatasi %.2f m\n",
+  std::printf("%-14s closest without avoidance %.2f m, with %.2f m, final slot error %.2f m\n",
     name, off.minimum, on.minimum, on.final_error);
-  EXPECT_LT(off.minimum, 4.0) << "senaryo cakisma uretmiyor";
+  EXPECT_LT(off.minimum, 4.0) << "scenario produces no conflict";
   EXPECT_GE(on.minimum, 4.0);
-  EXPECT_LT(on.final_error, 2.0) << "kacinma sonrasi slota donemedi";
+  EXPECT_LT(on.final_error, 2.0) << "did not return to the slot after avoiding";
 }
 
 }  // namespace
 
 TEST(Avoidance, HeadOnSlow) {
-  check("kafa kafaya", {{0, 0, -20}, {20, 0, -20}}, {{20, 0, -20}, {0, 0, -20}}, 10.0);
+  check("head-on", {{0, 0, -20}, {20, 0, -20}}, {{20, 0, -20}, {0, 0, -20}}, 10.0);
 }
 
 TEST(Avoidance, HeadOnFast) {
-  check("hizli kafa", {{0, 0, -20}, {40, 0, -20}}, {{40, 0, -20}, {0, 0, -20}}, 7.0);
+  check("fast head-on", {{0, 0, -20}, {40, 0, -20}}, {{40, 0, -20}, {0, 0, -20}}, 7.0);
 }
 
 TEST(Avoidance, Crossing) {
-  check("dik kesisme", {{-15, 0, -20}, {0, -15, -20}}, {{15, 0, -20}, {0, 15, -20}}, 8.0);
+  check("right angle", {{-15, 0, -20}, {0, -15, -20}}, {{15, 0, -20}, {0, 15, -20}}, 8.0);
 }
 
 TEST(Avoidance, FourWaySwap) {
-  check("dortlu takas",
+  check("four-way swap",
     {{10, 10, -20}, {-10, -10, -20}, {10, -10, -20}, {-10, 10, -20}},
     {{-10, -10, -20}, {10, 10, -20}, {-10, 10, -20}, {10, -10, -20}}, 12.0);
 }
 
 TEST(Avoidance, SwapWhileCruising) {
-  check("seyirde takas", {{0, -5, -20}, {0, 5, -20}}, {{0, 5, -20}, {0, -5, -20}}, 8.0, {4.0, 0.0, 0.0});
+  check("swap cruising", {{0, -5, -20}, {0, 5, -20}}, {{0, 5, -20}, {0, -5, -20}}, 8.0, {4.0, 0.0, 0.0});
 }
 
 TEST(Avoidance, SilentInNormalFormation) {
@@ -142,10 +142,10 @@ TEST(Avoidance, RandomPermutations) {
     worst_error = std::fmax(worst_error, r.final_error);
     if (r.minimum < 4.0) {
       ++below;
-      std::printf("  n=%zu sure=%.1f en_yakin=%.2f yatay=%.2f dikey=%.2f\n", n, move, r.minimum, r.h, r.dz);
+      std::printf("  n=%zu duration=%.1f closest=%.2f horizontal=%.2f vertical=%.2f\n", n, move, r.minimum, r.h, r.dz);
     }
   }
-  std::printf("%d rastgele takas: en yakin %.2f m, 4 m altina inen %d, en buyuk son hata %.2f m\n",
+  std::printf("%d random swaps: closest %.2f m, %d went below 4 m, largest final error %.2f m\n",
     trials, worst, below, worst_error);
   EXPECT_EQ(below, 0);
 }
@@ -214,7 +214,7 @@ TEST(Avoidance, HomeReturnNeverDeadlocks) {
     }
     if (minimum < 4.0) {++below;}
   }
-  std::printf("%d rastgele eve donus: takilan %d, 4 m altina inen %d\n", trials, stuck, below);
+  std::printf("%d random returns home: %d stuck, %d went below 4 m\n", trials, stuck, below);
   EXPECT_EQ(stuck, 0);
   EXPECT_EQ(below, 0);
 }

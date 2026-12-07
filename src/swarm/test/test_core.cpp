@@ -116,7 +116,7 @@ TEST(Leader, LapsRepeatForeverAndCloseAtTheStartState) {
   ASSERT_GT(lap, 0.0);
   for (int k = 0; k < 4; ++k) {
     const auto begin = traj.sample(start + k * lap);
-    EXPECT_NEAR(begin.position[0], 0.0, 1e-6) << "tur " << k;
+    EXPECT_NEAR(begin.position[0], 0.0, 1e-6) << "lap " << k;
     EXPECT_NEAR(begin.position[1], 0.0, 1e-6);
     EXPECT_NEAR(begin.position[2], -c.takeoff_alt, 1e-6);
     EXPECT_NEAR(begin.yaw, 0.0, 1e-6);

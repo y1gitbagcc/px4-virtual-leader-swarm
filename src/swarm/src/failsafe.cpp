@@ -43,7 +43,7 @@ const std::array<Row, 3> kBatteryMove{Row{0.99, 0.0, 0.0}, Row{0.0, 0.99, 0.0}, 
 }  // namespace
 
 const char * action_name(Action a) {
-  static const char * names[] = {"DEVAM", "KATMAN", "BEKLE", "EVE", "INIS"};
+  static const char * names[] = {"CONTINUE", "LAYER", "HOLD", "HOME", "LAND"};
   return names[static_cast<int>(a)];
 }
 

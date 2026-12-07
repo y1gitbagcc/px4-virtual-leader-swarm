@@ -60,7 +60,7 @@ LeaderTrajectory::LeaderTrajectory(const MissionConfig & c) {
   if (c.cruise_speed <= 0 || c.accel <= 0 || c.climb_speed <= 0 || c.climb_accel <= 0 ||
     c.yaw_rate <= 0 || c.yaw_accel <= 0 || c.takeoff_alt <= 0)
   {
-    throw std::invalid_argument("hiz, ivme ve kalkis irtifasi pozitif olmali");
+    throw std::invalid_argument("speeds, accelerations and takeoff altitude must be positive");
   }
   Vec3 here{0.0, 0.0, 0.0};
   double yaw = 0.0;

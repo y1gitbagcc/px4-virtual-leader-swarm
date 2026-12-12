@@ -150,7 +150,7 @@ This is an engineering prototype that combines known building blocks; it does no
 * Manual control is one-way (no resume of the autonomous loop) and was tested in SITL only (synthetic joystick stream and a short hand-flown run with a real gamepad).
 * Mission is a fixed waypoint loop from `config/mission.yaml`; no in-flight mission upload or payload interface.
 * Failsafe rewards and transition probabilities are hand-chosen, not tuned.
-* Tested with up to 6 drones.
+* Tested with up to 10 drones.
 * The scenario scripts parse some log lines, so keep them in step when changing log messages.
 
 ## Repository layout

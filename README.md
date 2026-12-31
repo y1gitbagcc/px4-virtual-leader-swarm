@@ -141,6 +141,8 @@ This is an engineering prototype that combines known building blocks; it does no
 * Failsafe: link cut (rejoin after 12–35 s cut; home after >60 s), low battery (only that drone returns), GPS failure (lands in place), VL process lost (holds, then returns home)
 * End-of-mission: every drone lands within ~0.2 m of its own takeoff point
 
+See [experiment plots and reported measurements](docs/EXPERIMENTS.md#visual-summary-of-reported-sitl-runs) and [standalone core-model checks](docs/experiments/README.md) for the data and reproduction commands.
+
 ## Limitations
 
 * Simulation only; no real-hardware flight, real GNSS time (the clock estimator is verified in SITL with a simulated GNSS time source, because Gazebo reports none) or real network (tests use a localhost Zenoh mesh).

@@ -1,0 +1,19 @@
+source,scenario,condition,metric,value,unit,relation
+docs/EXPERIMENTS.md,delay,0.5 s delay,maximum_slot_error,1.5,m,=
+docs/EXPERIMENTS.md,delay,1 s delay,maximum_slot_error,2.9,m,=
+docs/EXPERIMENTS.md,delay,2 s delay,maximum_slot_error,3.9,m,=
+docs/EXPERIMENTS.md,delay,0.5/1/2 s tested together,minimum_separation,8.8,m,>=
+docs/EXPERIMENTS.md,loss,30/60/90 percent tested together,maximum_slot_error,1.7,m,<=
+docs/EXPERIMENTS.md,loss,30/60/90 percent tested together,minimum_separation,9.0,m,>=
+docs/EXPERIMENTS.md,clock,offset -1.5 s uncorrected,slot_error,8.1,m,=
+docs/EXPERIMENTS.md,clock,offset -1.5 s GNSS-corrected,slot_error,1.4,m,=
+docs/EXPERIMENTS.md,clock,offset -1.5 s uncorrected,minimum_separation,5.4,m,=
+docs/EXPERIMENTS.md,clock,offset -1.5 s GNSS-corrected,minimum_separation,9.2,m,=
+docs/EXPERIMENTS.md,partition_22,original implementation,minimum_separation,0.24,m,=
+docs/EXPERIMENTS.md,partition_22,quorum implementation,minimum_separation,9.9,m,=
+docs/EXPERIMENTS.md,partition_31,35 s partition,minimum_separation,7.2,m,=
+docs/EXPERIMENTS.md,link_cut+gps_fail,reported combined run,minimum_separation,7.7,m,=
+docs/EXPERIMENTS.md,leader_lost,reported run,minimum_separation,8.0,m,=
+docs/EXPERIMENTS.md,battery,reported run,minimum_separation,8.9,m,=
+docs/EXPERIMENTS.md,manual,reported run,minimum_separation,8.9,m,=
+docs/EXPERIMENTS.md,forced_swap,SITL reported runs,minimum_separation,5.0,m,>=

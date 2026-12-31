@@ -40,6 +40,44 @@ Minimum separation observed (Gazebo truth): 7.7 m (link cut + GPS failure run), 
 The configured minimum separation is 4 m; forced slot-swap avoidance tests in `test/test_avoidance.cpp` and in SITL
 stayed ≥ 5 m (Gazebo truth).
 
+## Visual summary of reported SITL runs
+
+The figures below replot the single-run results reported above. They are not new SITL runs
+and were not independently checked against the original raw flight logs. Network impairments
+were injected on the receiver side on localhost; they are not measurements of a physical radio link.
+Bounds (≥ or ≤) are preserved as reported, not plotted as exact per-condition measurements.
+
+### Network delay
+
+![Maximum slot error versus injected message delay](experiments/01_network_delay.png)
+
+For the 0.5, 1 and 2 s delay runs, the reported maximum slot errors were 1.5, 2.9 and 3.9 m.
+Minimum separation across those tested conditions was ≥ 8.8 m.
+
+For packet loss at 30%, 60% and 90%, only combined bounds are available:
+maximum slot error ≤ 1.7 m and minimum separation ≥ 9.0 m. No separate numerical result
+for each loss rate is available, so no per-rate curve is shown.
+
+### Simulated GNSS clock correction
+
+![Reported slot error and minimum separation with and without clock correction](experiments/02_clock_sync.png)
+
+### Network partition
+
+![Reported minimum separation in the initial 2|2 partition run and the quorum-gated run](experiments/03_partition_quorum.png)
+
+### Reported minimum separation across fault scenarios
+
+![Reported minimum distances in the fault and forced-swap experiments](experiments/04_sitl_separation.png)
+
+The configured 4 m separation line is a reference threshold, not a formal safety guarantee.
+Sampling can miss short-lived minima.
+
+The [summary CSV](experiments/sitl_summary.csv) and [plot script](experiments/plot_graphs.py)
+are included for reproducibility of the figures. Separately, see
+[standalone core-model checks](experiments/README.md) for simulated follower convergence and planned
+slot-path clearance; those two figures are **not** PX4 SITL flight results.
+
 ## A bug the partition experiment found
 
 In the first 2\|2 split run each half released the other half's slots after 30 s of silence and recomputed a

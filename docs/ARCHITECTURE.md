@@ -13,6 +13,23 @@
 
 Each drone lives in its own ROS domain (`10 + id`); the only connection between drones is Zenoh.
 
+## Web UI
+
+`swarm_gui.py` is not part of any drone and never touches PX4 or Gazebo: it only sees what the drones
+publish on `/swarm/*`. In simulation `sitl_swarm.sh` starts it in its own ROS domain (10) with its own
+Zenoh bridge (`tcp/127.0.0.1:7450`), peered with the drones' bridges.
+
+```
+browser  <--HTTP, 127.0.0.1:8080-->  swarm_gui.py  <--ROS 2 (domain 10)-->  Zenoh bridge  <--/swarm/*-->  drones
+```
+
+* It subscribes to `/swarm/drone_state`, `/swarm/vl_state` and `/swarm/slot_table`, and publishes
+  `/swarm/command`.
+* `GET /events`: server-sent events, a snapshot of the swarm about 10 times a second (`GET /state`: one snapshot).
+* `POST /api/command`: `join`, `leave`, `goto`, `formation`, `return_home`, sent on as a `SwarmCommand`.
+* `POST /api/add_drone` (simulation only, needs `--sim-run-dir`): runs `sitl_add_drone.sh`.
+* Requests with a foreign `Host` header are refused, and every `POST` needs the `X-Swarm-GUI: 1` header.
+
 ## Virtual leader
 
 The leader trajectory is a pure function of the mission file and time since `t0`: vertical takeoff,
